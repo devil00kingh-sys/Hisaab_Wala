@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Shopping Calculator | Smart Cart</title>
+    <!-- jsPDF and html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #F8FAFC;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            padding: 20px 16px 40px;
+            color: #111827;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: #0F172A;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* Header with dark mode button integrated */
+        .header {
+            margin-bottom: 24px;
+            text-align: center;
+            position: relative;
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #6C63FF, #8B85FF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .sub {
+            font-size: 13px;
+            color: #6B7280;
+            margin-top: 4px;
+        }
+        body.dark-mode .sub {
+            color: #94A3B8;
+        }
+
+        /* Dark mode button inside header */
+        .dark-mode-btn {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        }
+        body.dark-mode .dark-mode-btn {
+            background: #1E293B;
+            border-color: #334155;
+            color: #F1F5F9;
+        }
+        .dark-mode-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid #EFF3F8;
+            transition: background 0.3s ease, border 0.3s ease;
+        }
+        body.dark-mode .card {
+            background: #1E293B;
+            border-color: #334155;
+        }
+
+        /* Form */
+        .input-group {
+            margin-bottom: 16px;
+        }
+        label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #4B5563;
+            margin-bottom: 6px;
+            display: block;
+        }
+        body.dark-mode label {
+            color: #94A3B8;
+        }
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 1.5px solid #E2E8F0;
+            border-radius: 20px;
+            background: white;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+        body.dark-mode input {
+            background: #0F172A;
+            border-color: #334155;
+            color: #F1F5F9;
+        }
+        input:focus {
+            outline: none;
+            border-color: #6C63FF;
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.1);
+        }
+
+        /* Quantity selector for add form */
+        .qty-selector {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            background: #F1F5F9;
+            padding: 6px;
+            border-radius: 60px;
+            width: fit-content;
+        }
+        body.dark-mode .qty-selector {
+            background: #334155;
+        }
+        .qty-btn {
+            background: white;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 42px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #6C63FF;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        body.dark-mode .qty-btn {
+            background: #1E293B;
+            color: #A78BFA;
+        }
+        .qty-btn:active { transform: scale(0.95); }
+        .qty-num {
+            font-size: 18px;
+            font-weight: 600;
+            min-width: 36px;
+            text-align: center;
+        }
+        body.dark-mode .qty-num {
+            color: #F1F5F9;
+        }
+
+        /* Main Buttons */
+        .btn-primary {
+            width: 100%;
+            background: #6C63FF;
+            border: none;
+            padding: 15px;
+            border-radius: 44px;
+            font-weight: 600;
+            font-size: 16px;
+            color: white;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-primary:active { transform: scale(0.97); background: #5a52e0; }
+
+        .calc-button-row {
+            margin-top: 12px;
+        }
+        .btn-calc {
+            width: 100%;
+            background: #F1F5F9;
+            border: none;
+            padding: 14px;
+            border-radius: 44px;
+            font-weight: 600;
+            font-size: 16px;
+            color: #1E293B;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        body.dark-mode .btn-calc {
+            background: #334155;
+            color: #E2E8F0;
+        }
+        .btn-calc:active { transform: scale(0.97); }
+
+        /* Modal Calculator */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 32px;
+            padding: 24px;
+            width: 320px;
+            max-width: 90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        body.dark-mode .modal-content {
+            background: #1E293B;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .modal-header h3 {
+            font-size: 18px;
+            color: #6C63FF;
+        }
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6B7280;
+        }
+        body.dark-mode .close-modal {
+            color: #94A3B8;
+        }
+        .calc-display {
+            background: #F8FAFC;
+            border-radius: 24px;
+            padding: 20px;
+            font-size: 32px;
+            text-align: right;
+            font-weight: 600;
+            font-family: monospace;
+            margin-bottom: 16px;
+            border: 1px solid #E2E8F0;
+            overflow-x: auto;
+        }
+        body.dark-mode .calc-display {
+            background: #0F172A;
+            border-color: #334155;
+            color: #F1F5F9;
+        }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .calc-btn {
+            background: #F1F5F9;
+            border: none;
+            padding: 16px 0;
+            border-radius: 48px;
+            font-size: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.05s linear;
+        }
+        body.dark-mode .calc-btn {
+            background: #334155;
+            color: #E2E8F0;
+        }
+        .calc-btn:active { transform: scale(0.95); }
+        .calc-equal {
+            background: #6C63FF;
+            color: white;
+        }
+        .calc-clear {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+        body.dark-mode .calc-clear {
+            background: #7F1D1D;
+            color: #FCA5A5;
+        }
+
+        /* Product card with quantity edit buttons */
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            padding: 14px;
+            margin-bottom: 12px;
+            border: 1px solid #EDF2F7;
+            transition: background 0.3s ease;
+        }
+        body.dark-mode .product-card {
+            background: #1E293B;
+            border-color: #334155;
+        }
+        .product-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .product-icon {
+            background: #EEF2FF;
+            width: 48px;
+            height: 48px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        body.dark-mode .product-icon {
+            background: #2D3A5E;
+        }
+        .product-info {
+            flex: 2;
+        }
+        .product-name {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        body.dark-mode .product-name {
+            color: #F8FAFC;
+        }
+        .product-detail {
+            font-size: 12px;
+            color: #6C757D;
+        }
+        body.dark-mode .product-detail {
+            color: #94A3B8;
+        }
+        .product-amount {
+            font-weight: 800;
+            font-size: 18px;
+        }
+        body.dark-mode .product-amount {
+            color: #F8FAFC;
+        }
+
+        /* Quantity edit section on product card */
+        .product-qty-edit {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 12px 0 10px;
+            padding: 8px 12px;
+            background: #F8FAFE;
+            border-radius: 60px;
+            width: fit-content;
+        }
+        body.dark-mode .product-qty-edit {
+            background: #0F172A;
+        }
+        .qty-edit-btn {
+            background: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 36px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #6C63FF;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: 0.08s linear;
+        }
+        body.dark-mode .qty-edit-btn {
+            background: #1E293B;
+            color: #A78BFA;
+        }
+        .qty-edit-btn:active {
+            transform: scale(0.92);
+        }
+        .product-qty-value {
+            font-weight: 700;
+            font-size: 17px;
+            min-width: 36px;
+            text-align: center;
+        }
+        body.dark-mode .product-qty-value {
+            color: #F1F5F9;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            background: transparent;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .edit { background: #F3F4FF; color: #6C63FF; }
+        .delete { background: #FEF2F2; color: #EF4444; }
+        .lost { background: #FFFBEB; color: #F59E0B; }
+        body.dark-mode .edit { background: #2D3A5E; color: #A78BFA; }
+        body.dark-mode .delete { background: #3F1E2A; color: #F87171; }
+        body.dark-mode .lost { background: #422B1A; color: #FBBF24; }
+
+        /* Lost card */
+        .lost-card {
+            background: white;
+            border-radius: 18px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #F59E0B;
+            border: 1px solid #F0F2F5;
+        }
+        body.dark-mode .lost-card {
+            background: #1E293B;
+            border-color: #334155;
+        }
+        .lost-info { flex: 1; }
+        .lost-name { font-weight: 600; font-size: 14px; }
+        body.dark-mode .lost-name { color: #F8FAFC; }
+        .lost-time { font-size: 10px; color: #9CA3AF; margin-top: 2px; }
+        .lost-amount { font-weight: 600; color: #DC2626; font-size: 14px; }
+        .restore-btn {
+            background: #E6F7EC;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #10B981;
+            cursor: pointer;
+            margin-right: 8px;
+        }
+        body.dark-mode .restore-btn {
+            background: #064E3B;
+            color: #34D399;
+        }
+
+        /* Summary */
+        .summary {
+            background: white;
+            border-radius: 24px;
+            padding: 18px;
+            margin: 20px 0;
+            transition: background 0.3s ease;
+        }
+        body.dark-mode .summary {
+            background: #1E293B;
+        }
+        .summary-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #EDF2F7;
+        }
+        body.dark-mode .summary-stats {
+            border-bottom-color: #334155;
+        }
+        .stat { text-align: center; }
+        .stat-num { font-size: 24px; font-weight: 800; }
+        body.dark-mode .stat-num { color: #F8FAFC; }
+        .stat-label { font-size: 12px; color: #6B7280; }
+        body.dark-mode .stat-label { color: #94A3B8; }
+        .grand {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .grand-label { font-weight: 600; }
+        body.dark-mode .grand-label { color: #E2E8F0; }
+        .grand-price { font-size: 28px; font-weight: 800; color: #6C63FF; }
+
+        /* Bottom actions */
+        .bottom-actions {
+            display: flex;
+            gap: 12px;
+        }
+        .btn-secondary {
+            flex: 1;
+            background: #F1F5F9;
+            border: none;
+            padding: 14px;
+            border-radius: 44px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        body.dark-mode .btn-secondary {
+            background: #334155;
+            color: #E2E8F0;
+        }
+        .btn-pdf {
+            background: #111827;
+            color: white;
+        }
+        body.dark-mode .btn-pdf {
+            background: #6C63FF;
+            color: white;
+        }
+        .btn-secondary:active { transform: scale(0.97); }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px;
+            color: #94A3B8;
+            background: #F9FAFB;
+            border-radius: 24px;
+            font-size: 14px;
+        }
+        body.dark-mode .empty-state {
+            background: #1E293B;
+            color: #94A3B8;
+        }
+        .section-title {
+            font-weight: 600;
+            font-size: 17px;
+            margin: 16px 0 12px;
+        }
+        body.dark-mode .section-title {
+            color: #F1F5F9;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Header with dark mode button integrated -->
+    <div class="header">
+        <h1>Shopping Calculator</h1>
+        <div class="sub">Track your shopping expenses</div>
+        <button class="dark-mode-btn" id="darkModeToggle">🌙</button>
+    </div>
+
+    <!-- Add Product Card -->
+    <div class="card">
+        <div class="input-group">
+            <label>Product name</label>
+            <input type="text" id="productName" placeholder="e.g., Milk" autocomplete="off">
+        </div>
+        <div class="input-group">
+            <label>Price (₹)</label>
+            <input type="number" id="productPrice" placeholder="0" step="1" min="0">
+        </div>
+        <div class="input-group">
+            <label>Quantity</label>
+            <div class="qty-selector">
+                <button class="qty-btn" id="decFormQty">−</button>
+                <span class="qty-num" id="formQtyValue">1</span>
+                <button class="qty-btn" id="incFormQty">+</button>
+            </div>
+        </div>
+        <button class="btn-primary" id="addBtn">+ Add Product</button>
+        
+        <!-- Calculator Button -->
+        <div class="calc-button-row">
+            <button class="btn-calc" id="openCalcBtn">🧮 Open Calculator</button>
+        </div>
+    </div>
+
+    <!-- Products Section -->
+    <div class="section-title">🛍️ Products</div>
+    <div id="productsList"></div>
+
+    <!-- Lost Products Section -->
+    <div class="section-title">📦 Lost Items</div>
+    <div id="lostList"></div>
+
+    <!-- Summary -->
+    <div class="summary">
+        <div class="summary-stats">
+            <div class="stat">
+                <div class="stat-num" id="totalItems">0</div>
+                <div class="stat-label">Total Items</div>
+            </div>
+            <div class="stat">
+                <div class="stat-num" id="totalProducts">0</div>
+                <div class="stat-label">Total Products</div>
+            </div>
+        </div>
+        <div class="grand">
+            <span class="grand-label">Grand Total</span>
+            <span class="grand-price" id="grandTotal">₹0</span>
+        </div>
+    </div>
+
+    <!-- Bottom Actions -->
+    <div class="bottom-actions">
+        <button class="btn-secondary" id="clearAllBtn">Clear All</button>
+        <button class="btn-secondary btn-pdf" id="pdfBtn">📄 Download PDF</button>
+    </div>
+</div>
+
+<!-- Calculator Modal -->
+<div id="calcModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>🧮 Calculator</h3>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="calc-display" id="calcDisplay">0</div>
+        <div class="calc-grid">
+            <button class="calc-btn" data-val="7">7</button>
+            <button class="calc-btn" data-val="8">8</button>
+            <button class="calc-btn" data-val="9">9</button>
+            <button class="calc-btn" data-val="/">÷</button>
+            <button class="calc-btn" data-val="4">4</button>
+            <button class="calc-btn" data-val="5">5</button>
+            <button class="calc-btn" data-val="6">6</button>
+            <button class="calc-btn" data-val="*">×</button>
+            <button class="calc-btn" data-val="1">1</button>
+            <button class="calc-btn" data-val="2">2</button>
+            <button class="calc-btn" data-val="3">3</button>
+            <button class="calc-btn" data-val="-">−</button>
+            <button class="calc-btn" data-val="0">0</button>
+            <button class="calc-btn" data-val=".">.</button>
+            <button class="calc-btn calc-equal" id="calcEqual">=</button>
+            <button class="calc-btn" data-val="+">+</button>
+            <button class="calc-btn calc-clear" id="calcClear">C</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Data
+    let products = [];
+    let lostItems = [];
+    let nextId = 1;
+    let lostNextId = 100;
+    let formQty = 1;
+    let isDarkMode = false;
+
+    // DOM elements
+    const nameInput = document.getElementById('productName');
+    const priceInput = document.getElementById('productPrice');
+    const formQtySpan = document.getElementById('formQtyValue');
+    const decFormBtn = document.getElementById('decFormQty');
+    const incFormBtn = document.getElementById('incFormQty');
+    const addBtn = document.getElementById('addBtn');
+    const productsDiv = document.getElementById('productsList');
+    const lostDiv = document.getElementById('lostList');
+    const totalItemsSpan = document.getElementById('totalItems');
+    const totalProductsSpan = document.getElementById('totalProducts');
+    const grandTotalSpan = document.getElementById('grandTotal');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const pdfBtn = document.getElementById('pdfBtn');
+    const openCalcBtn = document.getElementById('openCalcBtn');
+    const calcModal = document.getElementById('calcModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const darkModeToggle = document.getElementById('darkModeToggle');
+
+    // Dark Mode Function
+    function toggleDarkMode() {
+        isDarkMode = !isDarkMode;
+        if (isDarkMode) {
+            document.body.classList.add('dark-mode');
+            darkModeToggle.textContent = '☀️';
+            localStorage.setItem('darkMode', 'enabled');
+        } else {
+            document.body.classList.remove('dark-mode');
+            darkModeToggle.textContent = '🌙';
+            localStorage.setItem('darkMode', 'disabled');
+        }
+    }
+
+    function checkDarkModePreference() {
+        const savedMode = localStorage.getItem('darkMode');
+        if (savedMode === 'enabled') {
+            isDarkMode = false;
+            toggleDarkMode();
+        }
+    }
+
+    // Form quantity controls
+    function updateFormQty() {
+        formQtySpan.textContent = formQty;
+    }
+    decFormBtn.addEventListener('click', () => {
+        if (formQty > 1) {
+            formQty--;
+            updateFormQty();
+        }
+    });
+    incFormBtn.addEventListener('click', () => {
+        formQty++;
+        updateFormQty();
+    });
+
+    // Helper
+    function getIcon(name) {
+        const first = name.trim().charAt(0).toLowerCase();
+        if (first === 'm') return '🥛';
+        if (first === 'b') return '🍞';
+        if (first === 'c') return '☕';
+        if (first === 'a') return '🍎';
+        if (first === 'r') return '🍚';
+        return '🛒';
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
+    }
+
+    // Add product
+    function addProduct() {
+        const name = nameInput.value.trim();
+        const price = parseFloat(priceInput.value);
+        if (!name) {
+            alert("Please enter product name");
+            return;
+        }
+        if (isNaN(price) || price <= 0) {
+            alert("Please enter valid price");
+            return;
+        }
+        if (formQty < 1) formQty = 1;
+        
+        products.push({
+            id: nextId++,
+            name: name,
+            price: price,
+            quantity: formQty,
+            icon: getIcon(name)
+        });
+        
+        nameInput.value = '';
+        priceInput.value = '';
+        formQty = 1;
+        updateFormQty();
+        render();
+    }
+
+    // Product quantity edit functions
+    function increaseProductQty(id) {
+        const product = products.find(p => p.id === id);
+        if (product) {
+            product.quantity += 1;
+            render();
+        }
+    }
+
+    function decreaseProductQty(id) {
+        const product = products.find(p => p.id === id);
+        if (product && product.quantity > 1) {
+            product.quantity -= 1;
+            render();
+        }
+    }
+
+    function editProduct(id) {
+        const product = products.find(p => p.id === id);
+        if (!product) return;
+        const newName = prompt("Edit product name:", product.name);
+        if (newName && newName.trim()) product.name = newName.trim();
+        const newPrice = parseFloat(prompt("Edit price (₹):", product.price));
+        if (!isNaN(newPrice) && newPrice > 0) product.price = newPrice;
+        const newQty = parseInt(prompt("Edit quantity:", product.quantity));
+        if (!isNaN(newQty) && newQty > 0) product.quantity = newQty;
+        product.icon = getIcon(product.name);
+        render();
+    }
+
+    function deleteProduct(id) {
+        products = products.filter(p => p.id !== id);
+        render();
+    }
+
+    function moveToLost(id) {
+        const index = products.findIndex(p => p.id === id);
+        if (index === -1) return;
+        const product = products[index];
+        lostItems.push({
+            id: lostNextId++,
+            name: product.name,
+            price: product.price,
+            quantity: product.quantity,
+            totalLost: product.price * product.quantity,
+            lostAt: new Date().toLocaleString()
+        });
+        products.splice(index, 1);
+        render();
+    }
+
+    function restoreLost(lostId) {
+        const index = lostItems.findIndex(l => l.id === lostId);
+        if (index === -1) return;
+        const lost = lostItems[index];
+        products.push({
+            id: nextId++,
+            name: lost.name,
+            price: lost.price,
+            quantity: lost.quantity,
+            icon: getIcon(lost.name)
+        });
+        lostItems.splice(index, 1);
+        render();
+    }
+
+    function deleteLost(lostId) {
+        lostItems = lostItems.filter(l => l.id !== lostId);
+        render();
+    }
+
+    function clearAll() {
+        if (confirm("Remove all products and lost items?")) {
+            products = [];
+            lostItems = [];
+            render();
+        }
+    }
+
+    // PDF Generation
+    async function generatePDF() {
+        const totalItems = products.reduce((sum, p) => sum + p.quantity, 0);
+        const totalProds = products.length;
+        const grandTotal = products.reduce((sum, p) => sum + (p.price * p.quantity), 0);
+        
+        const pdfDiv = document.createElement('div');
+        pdfDiv.style.width = '800px';
+        pdfDiv.style.backgroundColor = 'white';
+        pdfDiv.style.padding = '40px';
+        pdfDiv.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        pdfDiv.style.color = '#111827';
+        pdfDiv.style.position = 'absolute';
+        pdfDiv.style.left = '-9999px';
+        pdfDiv.style.top = '0';
+        
+        let productsHTML = '';
+        if (products.length === 0) {
+            productsHTML = '<p style="text-align: center; color: #9CA3AF; padding: 20px;">No active products</p>';
+        } else {
+            productsHTML = `
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #F3F4F6; border-bottom: 2px solid #E5E7EB;">
+                            <th style="padding: 12px; text-align: left;">Product</th>
+                            <th style="padding: 12px; text-align: center;">Quantity</th>
+                            <th style="padding: 12px; text-align: center;">Price (₹)</th>
+                            <th style="padding: 12px; text-align: right;">Total (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${products.map(p => {
+                            const total = p.price * p.quantity;
+                            return `
+                                <tr style="border-bottom: 1px solid #F0F2F5;">
+                                    <td style="padding: 12px;"><strong>${escapeHtml(p.name)}</strong></td>
+                                    <td style="padding: 12px; text-align: center;">${p.quantity}</td>
+                                    <td style="padding: 12px; text-align: center;">₹${p.price.toFixed(2)}</td>
+                                    <td style="padding: 12px; text-align: right; font-weight: 600;">₹${total.toFixed(2)}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        
+        let lostHTML = '';
+        if (lostItems.length > 0) {
+            lostHTML = `
+                <div style="margin-top: 30px;">
+                    <h2 style="font-size: 18px; margin-bottom: 15px; color: #F59E0B;">⚠️ Lost Items</h2>
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: #FEF3C7;">
+                                <th style="padding: 12px; text-align: left;">Product</th>
+                                <th style="padding: 12px; text-align: center;">Quantity</th>
+                                <th style="padding: 12px; text-align: right;">Lost Amount (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${lostItems.map(l => `
+                                <tr style="border-bottom: 1px solid #FEE2E2;">
+                                    <td style="padding: 12px;">${escapeHtml(l.name)}</td>
+                                    <td style="padding: 12px; text-align: center;">${l.quantity}</td>
+                                    <td style="padding: 12px; text-align: right; color: #DC2626;">-₹${l.totalLost.toFixed(2)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        
+        pdfDiv.innerHTML = `
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h1 style="color: #6C63FF; margin-bottom: 8px; font-size: 32px;">🛍️ Shopping Calculator</h1>
+                <p style="color: #6B7280; font-size: 14px;">Shopping Expense Report</p>
+                <hr style="margin: 20px 0; border: none; height: 2px; background: linear-gradient(90deg, #6C63FF, #8B85FF);">
+            </div>
+            <div style="margin-bottom: 30px;">
+                <h2 style="font-size: 20px; margin-bottom: 15px; color: #10B981;">✅ Active Products</h2>
+                ${productsHTML}
+            </div>
+            ${lostHTML}
+            <div style="background: #F8FAFC; border-radius: 16px; padding: 24px; margin-top: 30px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                    <span style="font-weight: 500;">📦 Total Items:</span>
+                    <span style="font-weight: 700;">${totalItems}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                    <span style="font-weight: 500;">🏷️ Total Products:</span>
+                    <span style="font-weight: 700;">${totalProds}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-top: 2px solid #E5E7EB; padding-top: 16px; margin-top: 8px;">
+                    <span style="font-weight: 800; font-size: 20px;">Grand Total</span>
+                    <span style="font-weight: 800; font-size: 24px; color: #6C63FF;">₹${grandTotal.toFixed(2)}</span>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 35px; font-size: 11px; color: #9CA3AF; border-top: 1px solid #E5E7EB; padding-top: 20px;">
+                Generated on ${new Date().toLocaleString()} • Shopping Calculator
+            </div>
+        `;
+        
+        document.body.appendChild(pdfDiv);
+        
+        try {
+            pdfBtn.textContent = '⏳ Generating...';
+            pdfBtn.disabled = true;
+            
+            const canvas = await html2canvas(pdfDiv, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                logging: false
+            });
+            
+            const imgData = canvas.toDataURL('image/png');
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            const imgWidth = 210;
+            const pageHeight = 297;
+            const imgHeight = (canvas.height * imgWidth) / canvas.width;
+            let position = 0;
+            
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            let heightLeft = imgHeight;
+            while (heightLeft > pageHeight) {
+                position = heightLeft - pageHeight;
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', 0, -position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+            }
+            
+            pdf.save(`shopping_report_${Date.now()}.pdf`);
+            pdfBtn.textContent = '📄 Download PDF';
+            pdfBtn.disabled = false;
+        } catch(error) {
+            alert('Error generating PDF');
+            pdfBtn.textContent = '📄 Download PDF';
+            pdfBtn.disabled = false;
+        } finally {
+            document.body.removeChild(pdfDiv);
+        }
+    }
+
+    // Render all products with quantity edit buttons
+    function render() {
+        if (products.length === 0) {
+            productsDiv.innerHTML = '<div class="empty-state">✨ No products yet. Add your first item</div>';
+        } else {
+            productsDiv.innerHTML = products.map(p => {
+                const total = p.price * p.quantity;
+                return `
+                    <div class="product-card" data-pid="${p.id}">
+                        <div class="product-row">
+                            <div class="product-icon">${p.icon}</div>
+                            <div class="product-info">
+                                <div class="product-name">${escapeHtml(p.name)}</div>
+                                <div class="product-detail">₹${p.price} each</div>
+                            </div>
+                            <div class="product-amount">₹${total.toFixed(2)}</div>
+                        </div>
+                        <!-- Quantity Edit Buttons -->
+                        <div class="product-qty-edit">
+                            <button class="qty-edit-btn" data-dec="${p.id}">−</button>
+                            <span class="product-qty-value">${p.quantity}</span>
+                            <button class="qty-edit-btn" data-inc="${p.id}">+</button>
+                        </div>
+                        <div class="product-actions">
+                            <button class="action-btn edit" data-edit="${p.id}">✏️ Edit</button>
+                            <button class="action-btn delete" data-del="${p.id}">🗑️ Delete</button>
+                            <button class="action-btn lost" data-lost="${p.id}">📉 Lost</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        if (lostItems.length === 0) {
+            lostDiv.innerHTML = '<div class="empty-state">📭 No lost items</div>';
+        } else {
+            lostDiv.innerHTML = lostItems.map(l => `
+                <div class="lost-card">
+                    <div class="lost-info">
+                        <div class="lost-name">${escapeHtml(l.name)}</div>
+                        <div class="lost-time">Lost: ${l.lostAt}</div>
+                        <div class="lost-amount">-₹${l.totalLost.toFixed(2)}</div>
+                    </div>
+                    <div>
+                        <button class="restore-btn" data-restore="${l.id}">↩️ Restore</button>
+                        <button class="action-btn delete" data-delLost="${l.id}" style="background:#FEF2F2; padding:6px 12px;">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        const totalItems = products.reduce((sum, p) => sum + p.quantity, 0);
+        const totalProds = products.length;
+        const grandTotal = products.reduce((sum, p) => sum + (p.price * p.quantity), 0);
+        totalItemsSpan.textContent = totalItems;
+        totalProductsSpan.textContent = totalProds;
+        grandTotalSpan.textContent = `₹${grandTotal.toFixed(2)}`;
+        
+        // Attach event listeners for quantity buttons
+        document.querySelectorAll('[data-inc]').forEach(btn => {
+            btn.addEventListener('click', () => increaseProductQty(parseInt(btn.dataset.inc)));
+        });
+        document.querySelectorAll('[data-dec]').forEach(btn => {
+            btn.addEventListener('click', () => decreaseProductQty(parseInt(btn.dataset.dec)));
+        });
+        document.querySelectorAll('[data-edit]').forEach(btn => {
+            btn.addEventListener('click', () => editProduct(parseInt(btn.dataset.edit)));
+        });
+        document.querySelectorAll('[data-del]').forEach(btn => {
+            btn.addEventListener('click', () => deleteProduct(parseInt(btn.dataset.del)));
+        });
+        document.querySelectorAll('[data-lost]').forEach(btn => {
+            btn.addEventListener('click', () => moveToLost(parseInt(btn.dataset.lost)));
+        });
+        document.querySelectorAll('[data-restore]').forEach(btn => {
+            btn.addEventListener('click', () => restoreLost(parseInt(btn.dataset.restore)));
+        });
+        document.querySelectorAll('[data-delLost]').forEach(btn => {
+            btn.addEventListener('click', () => deleteLost(parseInt(btn.dataset.delLost)));
+        });
+    }
+
+    // Calculator Modal
+    let calcExpression = "0";
+    const calcDisplay = document.getElementById('calcDisplay');
+    function updateCalcDisplay() {
+        calcDisplay.textContent = calcExpression;
+    }
+    
+    openCalcBtn.addEventListener('click', () => calcModal.style.display = 'flex');
+    closeModalBtn.addEventListener('click', () => calcModal.style.display = 'none');
+    calcModal.addEventListener('click', (e) => { if (e.target === calcModal) calcModal.style.display = 'none'; });
+    
+    document.querySelectorAll('.calc-btn[data-val]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            let val = btn.getAttribute('data-val');
+            if (calcExpression === "0" && !isNaN(val) && val !== '.') calcExpression = val;
+            else calcExpression += val;
+            updateCalcDisplay();
+        });
+    });
+    
+    document.getElementById('calcEqual').addEventListener('click', () => {
+        try {
+            let expr = calcExpression.replace(/×/g, '*').replace(/÷/g, '/');
+            calcExpression = eval(expr).toString();
+            updateCalcDisplay();
+        } catch(e) {
+            calcExpression = "Error";
+            updateCalcDisplay();
+            setTimeout(() => { calcExpression = "0"; updateCalcDisplay(); }, 1000);
+        }
+    });
+    
+    document.getElementById('calcClear').addEventListener('click', () => {
+        calcExpression = "0";
+        updateCalcDisplay();
+    });
+    
+    // Event listeners
+    addBtn.addEventListener('click', addProduct);
+    clearAllBtn.addEventListener('click', clearAll);
+    pdfBtn.addEventListener('click', generatePDF);
+    darkModeToggle.addEventListener('click', toggleDarkMode);
+    
+    checkDarkModePreference();
+    render();
+</script>
+</body>
+</html>
